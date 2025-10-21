@@ -1,39 +1,50 @@
-public class Car {
-    private double x;        // 当前X坐标
-    private double y;        // Y坐标（固定）
-    private double speed;    // 当前速度
-    private double maxSpeed; // 最大速度（由滑块控制）
-    private double width = 60;
-    private double height = 30;
+public abstract class Car {
+    protected String name;
+    protected double x, y;
+    protected double speed;
+    protected double maxSpeed;
+    protected double acceleration;
+    protected boolean finished = false;
+    protected double finishTime = 0;
 
-    public Car(double x, double y) {
-        this.x = x;
+    public Car(String name, double y) {
+        this.name = name;
         this.y = y;
+        this.x = 0;
         this.speed = 0;
-        this.maxSpeed = 10;
     }
 
-    // 更新位置
-    public void move() {
-        x += speed;
-        if (x > 600)  // 赛道边界（简单循环）
-            x = -width;
+    public abstract double getAcceleration();  // 各类型不同
+    public abstract double getMaxSpeed();
+
+    public void move(double dt, double trackLength) {
+        if (finished) return;
+
+        // 更新速度和位置
+        speed += getAcceleration() * dt;
+        if (speed > getMaxSpeed()) speed = getMaxSpeed();
+        x += speed * dt;
+
+        // 判断是否完成
+        if (x >= trackLength) {
+            x = trackLength;
+            finished = true;
+        }
     }
 
-    // 绘制小车
-    public void draw(javafx.scene.canvas.GraphicsContext gc) {
-        gc.setFill(javafx.scene.paint.Color.BLUE);
-        gc.fillRect(x, y, width, height);
-        gc.setFill(javafx.scene.paint.Color.BLACK);
-        gc.fillOval(x + 5, y + height, 10, 10);
-        gc.fillOval(x + width - 15, y + height, 10, 10);
+    public void reset() {
+        x = 0;
+        speed = 0;
+        finished = false;
+        finishTime = 0;
     }
 
-    // Getter & Setter
-    public void setSpeed(double speed) {
-        this.speed = Math.min(speed, maxSpeed);
-    }
-    public double getSpeed() { return speed; }
-    public void setMaxSpeed(double maxSpeed) { this.maxSpeed = maxSpeed; }
+    // Getters
+    public double getX() { return x; }
+    public double getY() { return y; }
+    public boolean isFinished() { return finished; }
+    public String getName() { return name; }
+    public double getFinishTime() { return finishTime; }
+    public void setFinishTime(double t) { this.finishTime = t; }
 }
 

@@ -1,7 +1,6 @@
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Slider;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -9,31 +8,30 @@ import javafx.stage.Stage;
 public class RacingCarApp extends Application {
     @Override
     public void start(Stage stage) {
-        CarPane carPane = new CarPane();
+        RaceManager manager = new RaceManager();
+        manager.addCar(new SportsCar("Porsche", 80));
+        manager.addCar(new Truck("Da Yun", 160));
+        manager.addCar(new ElectricCar("Tesla", 240));
 
-        // 控制区
+        CarPane pane = new CarPane(manager);
+
         Button startBtn = new Button("Start");
         Button stopBtn = new Button("Stop");
-        Slider speedSlider = new Slider(1, 100, 10);
-        speedSlider.setShowTickMarks(true);
-        speedSlider.setShowTickLabels(true);
+        Button resetBtn = new Button("Reset");
 
-        // 事件绑定
-        startBtn.setOnAction(e -> carPane.start());
-        stopBtn.setOnAction(e -> carPane.stop());
-        speedSlider.valueProperty().addListener(
-            (obs, oldV, newV) -> carPane.setSpeed(newV.doubleValue())
-        );
+        startBtn.setOnAction(e -> pane.start());
+        stopBtn.setOnAction(e -> pane.stop());
+        resetBtn.setOnAction(e -> pane.reset());
 
-        HBox controls = new HBox(10, startBtn, stopBtn, speedSlider);
+        HBox controls = new HBox(15, startBtn, stopBtn, resetBtn);
         controls.setStyle("-fx-padding: 10; -fx-alignment: center;");
 
         BorderPane root = new BorderPane();
-        root.setCenter(carPane);
+        root.setCenter(pane);
         root.setBottom(controls);
 
-        Scene scene = new Scene(root, 600, 300);
-        stage.setTitle("Racing Car Simulation");
+        Scene scene = new Scene(root, 900, 500);
+        stage.setTitle("Racing Car Competition (JavaFX)");
         stage.setScene(scene);
         stage.show();
     }
