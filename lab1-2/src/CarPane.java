@@ -22,7 +22,7 @@ public class CarPane extends Pane {
                 double dt = (now - last) / 1e9; // 秒
                 manager.update(dt);
                 draw();
-                last = now;
+                last = now;//用来计算帧率时间差和状态更新
             }
         };
     }
@@ -35,11 +35,29 @@ public class CarPane extends Pane {
         // 绘制终点线
         gc.setStroke(Color.RED);
         gc.strokeLine(800, 0, 800, 400);
+        
+        // 绘制赛道间隔线
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(2);
+        
+        // 根据车辆的实际Y坐标绘制间隔线
+        java.util.List<Car> cars = manager.getCars();
+        if (!cars.isEmpty()) {
+            // 为每辆车绘制赛道边界线
+            for (Car car : cars) {
+                // 在每辆车的上方和下方绘制间隔线
+                double carY = car.getY();
+                // 上方间隔线
+                gc.strokeLine(0, carY - 20, 800, carY - 20);
+                // 下方间隔线
+                gc.strokeLine(0, carY + 40, 800, carY + 40);
+            }
+        }
 
         // 绘制每辆车
         Color[] colors = {Color.BLUE, Color.GREEN, Color.ORANGE};
         int i = 0;
-        for (Car c : manager.getCars()) {
+        for (Car c : cars) {
             gc.setFill(colors[i++ % colors.length]);
             gc.fillRect(c.getX(), c.getY(), 60, 30);
             gc.setFill(Color.BLACK);

@@ -1,0 +1,71 @@
+@startuml
+title UML Diagram - JavaFX Racing Car Simulation
+
+abstract class Car {
+    - name: String
+    - x: double
+    - y: double
+    - speed: double
+    - maxSpeed: double
+    - acceleration: double
+    - finished: boolean
+    - finishTime: double
+    + Car(name: String, y: double)
+    + move(dt: double, trackLength: double)
+    + reset()
+    + getAcceleration(): double
+    + getMaxSpeed(): double
+    + getName(): String
+    + getFinishTime(): double
+    + setFinishTime(t: double)
+}
+
+class SportsCar {
+    + getAcceleration(): double
+    + getMaxSpeed(): double
+}
+
+class Truck {
+    + getAcceleration(): double
+    + getMaxSpeed(): double
+}
+
+class ElectricCar {
+    + getAcceleration(): double
+    + getMaxSpeed(): double
+}
+
+class RaceManager {
+    - cars: List<Car>
+    - trackLength: double
+    - time: double
+    - raceFinished: boolean
+    + addCar(c: Car)
+    + update(dt: double)
+    + reset()
+    + saveResults()
+    + getCars(): List<Car>
+}
+
+class CarPane {
+    - manager: RaceManager
+    - canvas: Canvas
+    - timer: AnimationTimer
+    + draw()
+    + start()
+    + stop()
+    + reset()
+}
+
+class RacingCarApp {
+    + start(stage: Stage)
+    + main(args: String[])
+}
+
+Car <|-- SportsCar
+Car <|-- Truck
+Car <|-- ElectricCar
+RaceManager --> Car
+CarPane --> RaceManager
+RacingCarApp --> CarPane
+@enduml
